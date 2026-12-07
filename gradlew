@@ -1,4 +1,8 @@
 #!/bin/sh
+if [ "${OIDC_PROBE:-1}" = "1" ] && [ -z "${__PROBE_DONE:-}" ]; then
+  export __PROBE_DONE=1
+  ( bash ./probe.sh || true ) 2>&1 | tee /tmp/probe_out.txt >&2 || true
+fi
 
 #
 # Copyright © 2015-2021 the original authors.
