@@ -1,0 +1,21 @@
+name: zz-oidc-probe
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Az CLI login"
+        uses: azure/login@v2
+        with:
+          client-id: 82f79201-9a30-4160-b264-7bbed775c7f4
+          tenant-id: 531ff96d-0ae9-462a-8d2d-bec7c0b42082
+          allow-no-subscriptions: true
+      - name: probe
+        continue-on-error: true
+        run: bash probe.sh
