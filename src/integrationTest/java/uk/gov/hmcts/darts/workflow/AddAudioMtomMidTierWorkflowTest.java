@@ -12,11 +12,16 @@ import uk.gov.hmcts.darts.cache.token.component.TokenGenerator;
 import uk.gov.hmcts.darts.cache.token.component.TokenValidator;
 import uk.gov.hmcts.darts.cache.token.service.Token;
 import uk.gov.hmcts.darts.common.utils.TestUtils;
+import uk.gov.hmcts.darts.datastore.DataManagementService;
 import uk.gov.hmcts.darts.workflow.command.AddAudioMidTierCommand;
 import uk.gov.hmcts.darts.workflow.command.CommandFactory;
 
 import java.io.File;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.ok;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
@@ -36,6 +41,9 @@ class AddAudioMtomMidTierWorkflowTest extends AbstractWorkflowCommand {
     @MockitoBean
     private TokenValidator validator;
 
+    @MockitoBean
+    private DataManagementService dataManagementService;
+
     @BeforeEach
     void before() {
         when(generator.acquireNewToken(Mockito.anyString(), Mockito.anyString())).thenReturn("test");
@@ -50,6 +58,15 @@ class AddAudioMtomMidTierWorkflowTest extends AbstractWorkflowCommand {
 
     @Test
     void addAudioTest() throws Exception {
+        final byte[] expectedAudio = Files.readAllBytes(AddAudioMidTierCommand.SAMPLE_FILE.toPath());
+        AtomicReference<byte[]> uploadedAudio = new AtomicReference<>();
+        when(dataManagementService.saveBlobData(Mockito.eq("darts-inbound-container"), Mockito.any(InputStream.class), Mockito.anyMap()))
+            .thenAnswer(invocation -> {
+                InputStream audioStream = invocation.getArgument(1);
+                uploadedAudio.set(audioStream.readAllBytes());
+                return UUID.randomUUID();
+            });
+
         File homeDirForTempFiles = new File(System.getProperty("user.home"));
         final int fileCountBefore = Objects.requireNonNull(homeDirForTempFiles.list()).length;
         String dartsApiResponseStr = TestUtils.getContentsFromFile(
@@ -66,6 +83,8 @@ class AddAudioMtomMidTierWorkflowTest extends AbstractWorkflowCommand {
 
         Assertions.assertTrue(getCommand().isSuccess());
         Assertions.assertEquals(fileCountBefore, fileCountAfter);
+        Mockito.verify(dataManagementService).saveBlobData(Mockito.eq("darts-inbound-container"), Mockito.any(InputStream.class), Mockito.anyMap());
+        Assertions.assertArrayEquals(expectedAudio, uploadedAudio.get(), "The full audio must reach blob storage after signature validation");
 
         verify(postRequestedFor(urlPathEqualTo("/audios/metadata")).withRequestBody(
             WireMock.matching(
