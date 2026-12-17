@@ -35,6 +35,16 @@ import static org.mockito.Mockito.times;
 
 class BasicCacheTest {
 
+    private static final String TOKEN_STRING = "test";
+
+    private static final String SESSION_ID = "testSession";
+
+    private static final String EXISTING_SESSION_ID = "testSessionExisting";
+
+    private static final long TOKEN_EXPIRE_SECONDS = 15L;
+
+    private static MockedStatic<RequestContextHolder> contextHolder;
+    
     private DummyCache cache;
 
     private InMemoryValueOperations redisData;
@@ -46,16 +56,6 @@ class BasicCacheTest {
     private DummyInMemoryRedisTemplate template;
 
     private TokenGeneratable generatable;
-
-    private static final String TOKEN_STRING = "test";
-
-    private static final String SESSION_ID = "testSession";
-
-    private static final String EXISTING_SESSION_ID = "testSessionExisting";
-
-    private static final long TOKEN_EXPIRE_SECONDS = 15L;
-
-    private static MockedStatic<RequestContextHolder> contextHolder;
 
     @BeforeAll
     static void beforeAll() {
