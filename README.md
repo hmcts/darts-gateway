@@ -15,6 +15,14 @@ External dependencies:-
 * darts-api
 * redis
 
+### Prerequisites
+
+The repository includes the Gradle wrapper, so no separate Gradle installation is needed.
+
+The build generates the DARTS API client from the `com.github.hmcts:darts-api` OpenAPI artifact.
+Gradle can resolve it from the [HMCTS Azure Artifacts feed](https://dev.azure.com/hmcts/Artifacts/_artifacts/feed/hmcts-lib)
+or your local Maven repository. To build against local DARTS API changes, publish the OpenAPI artifact to your local Maven repository first.
+
 ### Building the application
 
 The project uses [Gradle](https://gradle.org) as a build tool. It already contains
@@ -22,10 +30,9 @@ The project uses [Gradle](https://gradle.org) as a build tool. It already contai
 
 To build the project execute the following command:
 
-#### Prerequisites
-
-For this project to build successfully and run against the local darts api code, you need the darts open api artifact 
-in your local repository. This is likely already in Azure Devops Artifacts which can be found in https://dev.azure.com/hmcts/Artifacts/_artifacts/feed/hmcts-lib.
+```bash
+./gradlew build
+```
 
 #### Environment variables
 
@@ -250,20 +257,26 @@ If there are updates to the documentum context registry please add all supportin
 
 ### Building the new configuration
 
-This project can be built by the gradle command :-
+To build the project and regenerate the WSDLs, run:
 
-gradle clean build
+```bash
+./gradlew clean build
+```
 
 Post build, you will find that the wsdl files directly under [here](src/main/resources/ws) and/or [here](context/src/main/resources/ws) will have updated and are ready for git commit. If you
 are happy with the wsdl changes then commit them
 
 #### Building just the new darts context registry wsdl
 
-gradle clean processContextRegistryWSDL
+```bash
+./gradlew clean processContextRegistryWSDL
+```
 
 #### Building just the new legacy darts wsdl
 
-gradle clean processDartsServiceWSDL
+```bash
+./gradlew clean processDartsServiceWSDL
+```
 
 ### Troubleshooting
 
